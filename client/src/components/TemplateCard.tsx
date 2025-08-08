@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import type { CrmTemplate } from "@shared/schema";
+import type { CrmTemplate, TemplateConfig } from "@shared/schema";
 
 interface TemplateCardProps {
   template: CrmTemplate;
@@ -73,18 +73,21 @@ export default function TemplateCard({ template, onPreview, onUse }: TemplateCar
           </div>
         )}
         
-        {template.config && (
-          <div className="mb-4">
-            <h5 className="text-sm font-medium text-slate-700 mb-2">Features</h5>
-            <div className="flex flex-wrap gap-1">
-              {template.config.features?.map((feature: string, index: number) => (
-                <Badge key={index} variant="outline" className="text-xs">
-                  {feature}
-                </Badge>
-              )) || []}
+        {(() => {
+          const config = template.config as TemplateConfig | null;
+          return config?.features && config.features.length > 0 && (
+            <div className="mb-4">
+              <h5 className="text-sm font-medium text-slate-700 mb-2">Features</h5>
+              <div className="flex flex-wrap gap-1">
+                {config.features.map((feature: string, index: number) => (
+                  <Badge key={index} variant="outline" className="text-xs">
+                    {feature}
+                  </Badge>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
         
         <div className="flex gap-2">
           {onPreview && (

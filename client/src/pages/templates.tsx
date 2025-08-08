@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Navbar from "@/components/Navbar";
 import TemplateCard from "@/components/TemplateCard";
+import TemplatePreviewModal from "@/components/templates/TemplatePreviewModal";
+import AdvancedTemplateCreator from "@/components/templates/AdvancedTemplateCreator";
 import type { CrmTemplate } from "@shared/schema";
 
 export default function Templates() {
@@ -18,6 +20,8 @@ export default function Templates() {
 
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [previewTemplate, setPreviewTemplate] = useState<CrmTemplate | null>(null);
+  const [showTemplateCreator, setShowTemplateCreator] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -118,6 +122,7 @@ export default function Templates() {
                 size="sm"
                 onClick={() => setSelectedCategory(category.id)}
                 className="whitespace-nowrap"
+                data-testid={`category-${category.id}`}
               >
                 <i className={`${category.icon} mr-2`}></i>
                 {category.name}
@@ -128,6 +133,16 @@ export default function Templates() {
                 )}
               </Button>
             ))}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowTemplateCreator(true)}
+              className="whitespace-nowrap"
+              data-testid="button-create-template"
+            >
+              <i className="fas fa-plus mr-2"></i>
+              Create Template
+            </Button>
           </div>
         </div>
 
@@ -193,12 +208,7 @@ export default function Templates() {
                 <TemplateCard
                   key={template.id}
                   template={template}
-                  onPreview={(template) => {
-                    toast({
-                      title: "Preview",
-                      description: `Previewing ${template.name} template.`,
-                    });
-                  }}
+                  onPreview={(template) => setPreviewTemplate(template)}
                   onUse={(template) => {
                     toast({
                       title: "Template Selected",
@@ -247,6 +257,32 @@ export default function Templates() {
             </div>
           </div>
         )}
+
+        {/* Template Preview Modal */}
+        <TemplatePreviewModal
+          template={previewTemplate}
+          isOpen={!!previewTemplate}
+          onClose={() => setPreviewTemplate(null)}
+          onUse={(template) => {
+            toast({
+              title: "Template Selected",
+              description: `${template.name} will be added to your CRM.`,
+            });
+            setPreviewTemplate(null);
+          }}
+        />
+
+        {/* Advanced Template Creator */}
+        <AdvancedTemplateCreator
+          isOpen={showTemplateCreator}
+          onClose={() => setShowTemplateCreator(false)}
+          onSuccess={() => {
+            toast({
+              title: "Success",
+              description: "Template created successfully.",
+            });
+          }}
+        />
       </div>
     </div>
   );

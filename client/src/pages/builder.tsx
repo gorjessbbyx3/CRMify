@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import Navbar from "@/components/Navbar";
-import CRMBuilder from "@/components/CRMBuilder";
+import EnhancedCRMBuilder from "@/components/builder/EnhancedCRMBuilder";
 import { useRoute } from "wouter";
 import type { CrmSystem, CrmTemplate, InsertCrmSystem } from "@shared/schema";
 
@@ -153,7 +153,7 @@ export default function Builder() {
     return (
       <div className="min-h-screen bg-slate-50">
         <Navbar />
-        <CRMBuilder
+        <EnhancedCRMBuilder
           systemId={systemId || ""}
           systemName={systemName}
           templates={templates || []}

@@ -324,3 +324,48 @@ export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 
 export type Inventory = typeof inventory.$inferSelect;
 export type InsertInventory = z.infer<typeof insertInventorySchema>;
+
+// Template Configuration Types
+export interface TemplateConfig {
+  features?: string[];
+  fields?: TemplateField[];
+  ui?: TemplateUIConfig;
+  automation?: TemplateAutomationConfig;
+}
+
+export interface TemplateField {
+  name: string;
+  type: 'text' | 'email' | 'phone' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox' | 'file';
+  label: string;
+  required?: boolean;
+  options?: string[];
+  validation?: FieldValidation;
+}
+
+export interface FieldValidation {
+  min?: number;
+  max?: number;
+  pattern?: string;
+  message?: string;
+}
+
+export interface TemplateUIConfig {
+  layout?: 'grid' | 'list' | 'card' | 'table';
+  columns?: number;
+  sortable?: boolean;
+  filterable?: boolean;
+  searchable?: boolean;
+  pagination?: boolean;
+}
+
+export interface TemplateAutomationConfig {
+  notifications?: boolean;
+  reminders?: boolean;
+  workflows?: TemplateWorkflow[];
+}
+
+export interface TemplateWorkflow {
+  trigger: string;
+  action: string;
+  conditions?: any[];
+}

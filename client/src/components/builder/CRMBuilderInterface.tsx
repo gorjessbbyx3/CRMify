@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import TemplateSelector from "./TemplateSelector";
-import type { CrmTemplate, InsertCrmSection } from "@shared/schema";
+import type { CrmTemplate, InsertCrmSection, TemplateConfig } from "@shared/schema";
 
 interface BuilderSection {
   id: string;
@@ -293,15 +293,18 @@ export default function CRMBuilderInterface({
                       <div className="text-xs text-slate-500">
                         Category: {section.template.category} • Position: {section.position + 1}
                       </div>
-                      {section.template.config?.features && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {section.template.config.features.map((feature: string, idx: number) => (
-                            <Badge key={idx} variant="secondary" className="text-xs">
-                              {feature}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
+                      {(() => {
+                        const config = section.template.config as TemplateConfig | null;
+                        return config?.features && config.features.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {config.features.map((feature: string, idx: number) => (
+                              <Badge key={idx} variant="secondary" className="text-xs">
+                                {feature}
+                              </Badge>
+                            ))}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </CardContent>
                 </Card>

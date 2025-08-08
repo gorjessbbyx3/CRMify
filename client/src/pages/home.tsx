@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -6,14 +6,22 @@ import { isUnauthorizedError } from "@/lib/authUtils";
 import { queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Navbar from "@/components/Navbar";
+import SystemOverviewCard from "@/components/dashboard/SystemOverviewCard";
+import QuickStatsOverview from "@/components/dashboard/QuickStatsOverview";
+import WorkflowManagementPage from "@/components/workflow/WorkflowManagementPage";
 import { Link } from "wouter";
 import type { CrmSystem } from "@shared/schema";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("systems");
+  const [selectedSystemId, setSelectedSystemId] = useState<string | null>(null);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -132,169 +140,113 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Quick Stats */}
-        <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-6 mb-8">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Total CRMs</p>
-                  <p className="text-2xl font-bold text-slate-900">
-                    {crmSystems?.length || 0}
+        {/* Enhanced Dashboard */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="systems" data-testid="tab-systems">My CRM Systems</TabsTrigger>
+            <TabsTrigger value="overview" data-testid="tab-overview">Overview & Analytics</TabsTrigger>
+            <TabsTrigger value="workflows" data-testid="tab-workflows">Workflow Automation</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="systems" className="mt-6">
+            {/* CRM Systems Grid */}
+            {!crmSystems || crmSystems.length === 0 ? (
+              <Card className="text-center py-12">
+                <CardContent>
+                  <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i className="fas fa-desktop text-slate-400 text-2xl"></i>
+                  </div>
+                  <h3 className="text-xl font-semibold text-slate-900 mb-2">
+                    No CRM Systems Yet
+                  </h3>
+                  <p className="text-slate-600 mb-6">
+                    Create your first CRM system to start managing your business data efficiently.
                   </p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Link href="/builder">
+                      <Button data-testid="button-create-first-crm">
+                        <i className="fas fa-plus mr-2"></i>
+                        Create Your First CRM
+                      </Button>
+                    </Link>
+                    <Link href="/templates">
+                      <Button variant="outline" data-testid="button-browse-templates">
+                        <i className="fas fa-th-large mr-2"></i>
+                        Browse Templates
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-xl font-semibold text-slate-900">
+                    Your CRM Systems ({crmSystems.length})
+                  </h2>
+                  <div className="flex gap-2">
+                    <Badge variant="secondary">{crmSystems.filter(s => s.isActive).length} Active</Badge>
+                    <Badge variant="outline">{crmSystems.filter(s => !s.isActive).length} Inactive</Badge>
+                  </div>
                 </div>
-                <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
-                  <i className="fas fa-chart-line text-primary-600 text-xl"></i>
+                
+                <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
+                  {crmSystems.map((system: CrmSystem) => (
+                    <SystemOverviewCard key={system.id} system={system} />
+                  ))}
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            )}
+          </TabsContent>
 
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Active CRMs</p>
-                  <p className="text-2xl font-bold text-slate-900">
-                    {crmSystems?.filter((system: CrmSystem) => system.isActive)?.length || 0}
+          <TabsContent value="overview" className="mt-6">
+            <QuickStatsOverview systems={crmSystems || []} />
+          </TabsContent>
+
+          <TabsContent value="workflows" className="mt-6">
+            {selectedSystemId ? (
+              <WorkflowManagementPage systemId={selectedSystemId} />
+            ) : (
+              <Card className="text-center py-12">
+                <CardContent>
+                  <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i className="fas fa-robot text-slate-400 text-2xl"></i>
+                  </div>
+                  <h3 className="text-xl font-semibold text-slate-900 mb-2">
+                    Select a CRM System
+                  </h3>
+                  <p className="text-slate-600 mb-6">
+                    Choose a CRM system to manage its workflows and automation.
                   </p>
-                </div>
-                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                  <i className="fas fa-check-circle text-green-600 text-xl"></i>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Templates Used</p>
-                  <p className="text-2xl font-bold text-slate-900">12</p>
-                </div>
-                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                  <i className="fas fa-puzzle-piece text-purple-600 text-xl"></i>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600">Last Updated</p>
-                  <p className="text-2xl font-bold text-slate-900">Today</p>
-                </div>
-                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                  <i className="fas fa-clock text-orange-600 text-xl"></i>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* CRM Systems Grid */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-slate-900">Your CRM Systems</h2>
-            <Link href="/templates">
-              <Button variant="outline">
-                <i className="fas fa-th-large mr-2"></i>
-                Browse Templates
-              </Button>
-            </Link>
-          </div>
-
-          {!crmSystems || crmSystems.length === 0 ? (
-            <Card className="text-center py-12">
-              <CardContent>
-                <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-plus text-slate-400 text-2xl"></i>
-                </div>
-                <h3 className="text-xl font-semibold text-slate-900 mb-2">
-                  No CRM Systems Yet
-                </h3>
-                <p className="text-slate-600 mb-6">
-                  Get started by creating your first custom CRM system using our templates.
-                </p>
-                <Link href="/builder">
-                  <Button>
-                    <i className="fas fa-plus mr-2"></i>
-                    Create Your First CRM
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
-              {crmSystems.map((system: CrmSystem) => (
-                <Card key={system.id} className="hover:shadow-lg transition-shadow cursor-pointer">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg">{system.name}</CardTitle>
-                      <div className={`w-3 h-3 rounded-full ${system.isActive ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                  {crmSystems && crmSystems.length > 0 ? (
+                    <div className="grid gap-3 max-w-md mx-auto">
+                      {crmSystems.map((system: CrmSystem) => (
+                        <button
+                          key={system.id}
+                          onClick={() => setSelectedSystemId(system.id)}
+                          className="p-4 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors text-left"
+                          data-testid={`select-system-${system.id}`}
+                        >
+                          <div className="font-medium">{system.name}</div>
+                          <div className="text-sm text-slate-600 truncate">
+                            {system.description || "No description"}
+                          </div>
+                        </button>
+                      ))}
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-slate-600 mb-4">
-                      {system.description || "No description provided"}
-                    </p>
-                    <div className="text-sm text-slate-500 mb-4">
-                      Created {new Date(system.createdAt!).toLocaleDateString()}
-                    </div>
-                    <div className="flex gap-2">
-                      <Link href={`/dashboard/${system.id}`}>
-                        <Button variant="outline" size="sm">
-                          <i className="fas fa-eye mr-1"></i>
-                          View
-                        </Button>
-                      </Link>
-                      <Link href={`/builder/${system.id}`}>
-                        <Button size="sm">
-                          <i className="fas fa-edit mr-1"></i>
-                          Edit
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Quick Actions */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-4">
-              <Link href="/builder">
-                <Button variant="outline" className="w-full h-16 flex flex-col gap-1">
-                  <i className="fas fa-plus text-lg"></i>
-                  <span>New CRM</span>
-                </Button>
-              </Link>
-              <Link href="/templates">
-                <Button variant="outline" className="w-full h-16 flex flex-col gap-1">
-                  <i className="fas fa-th-large text-lg"></i>
-                  <span>Templates</span>
-                </Button>
-              </Link>
-              <Button variant="outline" className="w-full h-16 flex flex-col gap-1">
-                <i className="fas fa-upload text-lg"></i>
-                <span>Import Data</span>
-              </Button>
-              <Button variant="outline" className="w-full h-16 flex flex-col gap-1">
-                <i className="fas fa-cog text-lg"></i>
-                <span>Settings</span>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+                  ) : (
+                    <Link href="/builder">
+                      <Button data-testid="button-create-system-for-workflows">
+                        <i className="fas fa-plus mr-2"></i>
+                        Create CRM System First
+                      </Button>
+                    </Link>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

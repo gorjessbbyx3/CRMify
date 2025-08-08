@@ -1,10 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import CRMAnalyticsDashboard from "@/components/analytics/CRMAnalyticsDashboard";
+import DataImportExportManager from "@/components/data/DataImportExportManager";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/layout/Sidebar";
 import ContactSection from "@/components/crm-sections/ContactSection";
@@ -20,6 +23,8 @@ export default function Dashboard() {
 
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showDataManager, setShowDataManager] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -164,12 +169,41 @@ export default function Dashboard() {
         <div className="p-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-slate-900 mb-2">
-              {crmSystem.name}
-            </h1>
-            <p className="text-slate-600">
-              {crmSystem.description || "Dashboard overview of your CRM system"}
-            </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-slate-900 mb-2">
+                  {crmSystem.name}
+                </h1>
+                <p className="text-slate-600">
+                  {crmSystem.description || "Dashboard overview of your CRM system"}
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDataManager(true)}
+                  data-testid="button-data-manager"
+                >
+                  <i className="fas fa-database mr-2"></i>
+                  Data Manager
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAnalytics(true)}
+                  data-testid="button-analytics"
+                >
+                  <i className="fas fa-chart-line mr-2"></i>
+                  Analytics
+                </Button>
+                <Button
+                  onClick={() => window.location.href = `/builder/${systemId}`}
+                  data-testid="button-edit-system"
+                >
+                  <i className="fas fa-edit mr-2"></i>
+                  Edit System
+                </Button>
+              </div>
+            </div>
           </div>
 
           {/* Stats Overview */}
@@ -275,6 +309,38 @@ export default function Dashboard() {
             </Card>
           )}
         </div>
+
+        {/* Analytics Dashboard Modal */}
+        {showAnalytics && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg w-full max-w-7xl max-h-[90vh] overflow-hidden">
+              <div className="flex items-center justify-between p-6 border-b">
+                <h2 className="text-xl font-bold">Analytics Dashboard</h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAnalytics(false)}
+                  data-testid="button-close-analytics"
+                >
+                  <i className="fas fa-times"></i>
+                </Button>
+              </div>
+              <div className="p-6 overflow-y-auto max-h-[calc(90vh-100px)]">
+                <CRMAnalyticsDashboard
+                  systemId={systemId!}
+                  systemName={crmSystem.name}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Data Import/Export Manager */}
+        <DataImportExportManager
+          systemId={systemId!}
+          isOpen={showDataManager}
+          onClose={() => setShowDataManager(false)}
+        />
       </div>
     </div>
   );
