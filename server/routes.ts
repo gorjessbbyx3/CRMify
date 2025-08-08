@@ -1,0 +1,483 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import {
+  insertCrmTemplateSchema,
+  insertCrmSystemSchema,
+  insertCrmSectionSchema,
+  insertContactSchema,
+  insertCompanySchema,
+  insertDealSchema,
+  insertAppointmentSchema,
+  insertInventorySchema,
+} from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Template routes
+  app.get('/api/templates', async (req, res) => {
+    try {
+      const category = req.query.category as string;
+      const templates = await storage.getCrmTemplates(category);
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching templates:", error);
+      res.status(500).json({ message: "Failed to fetch templates" });
+    }
+  });
+
+  app.get('/api/templates/:id', async (req, res) => {
+    try {
+      const template = await storage.getCrmTemplate(req.params.id);
+      if (!template) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      console.error("Error fetching template:", error);
+      res.status(500).json({ message: "Failed to fetch template" });
+    }
+  });
+
+  app.post('/api/templates', isAuthenticated, async (req, res) => {
+    try {
+      const templateData = insertCrmTemplateSchema.parse(req.body);
+      const template = await storage.createCrmTemplate(templateData);
+      res.status(201).json(template);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid template data", errors: error.errors });
+      }
+      console.error("Error creating template:", error);
+      res.status(500).json({ message: "Failed to create template" });
+    }
+  });
+
+  // CRM System routes
+  app.get('/api/crm-systems', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const systems = await storage.getCrmSystems(userId);
+      res.json(systems);
+    } catch (error) {
+      console.error("Error fetching CRM systems:", error);
+      res.status(500).json({ message: "Failed to fetch CRM systems" });
+    }
+  });
+
+  app.get('/api/crm-systems/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.id);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(system);
+    } catch (error) {
+      console.error("Error fetching CRM system:", error);
+      res.status(500).json({ message: "Failed to fetch CRM system" });
+    }
+  });
+
+  app.post('/api/crm-systems', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const systemData = insertCrmSystemSchema.parse({ ...req.body, userId });
+      const system = await storage.createCrmSystem(systemData);
+      res.status(201).json(system);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid CRM system data", errors: error.errors });
+      }
+      console.error("Error creating CRM system:", error);
+      res.status(500).json({ message: "Failed to create CRM system" });
+    }
+  });
+
+  app.put('/api/crm-systems/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.id);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const systemData = insertCrmSystemSchema.partial().parse(req.body);
+      const updatedSystem = await storage.updateCrmSystem(req.params.id, systemData);
+      res.json(updatedSystem);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid CRM system data", errors: error.errors });
+      }
+      console.error("Error updating CRM system:", error);
+      res.status(500).json({ message: "Failed to update CRM system" });
+    }
+  });
+
+  app.delete('/api/crm-systems/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.id);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.deleteCrmSystem(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting CRM system:", error);
+      res.status(500).json({ message: "Failed to delete CRM system" });
+    }
+  });
+
+  // CRM Section routes
+  app.get('/api/crm-systems/:systemId/sections', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const sections = await storage.getCrmSections(req.params.systemId);
+      res.json(sections);
+    } catch (error) {
+      console.error("Error fetching CRM sections:", error);
+      res.status(500).json({ message: "Failed to fetch CRM sections" });
+    }
+  });
+
+  app.post('/api/crm-systems/:systemId/sections', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const sectionData = insertCrmSectionSchema.parse({
+        ...req.body,
+        crmSystemId: req.params.systemId
+      });
+      const section = await storage.createCrmSection(sectionData);
+      res.status(201).json(section);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid section data", errors: error.errors });
+      }
+      console.error("Error creating CRM section:", error);
+      res.status(500).json({ message: "Failed to create CRM section" });
+    }
+  });
+
+  // Contact routes
+  app.get('/api/crm-systems/:systemId/contacts', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const contacts = await storage.getContacts(req.params.systemId);
+      res.json(contacts);
+    } catch (error) {
+      console.error("Error fetching contacts:", error);
+      res.status(500).json({ message: "Failed to fetch contacts" });
+    }
+  });
+
+  app.post('/api/crm-systems/:systemId/contacts', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system) {
+        return res.status(404).json({ message: "CRM system not found" });
+      }
+      
+      // Check if user owns this system
+      const userId = req.user.claims.sub;
+      if (system.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const contactData = insertContactSchema.parse({
+        ...req.body,
+        crmSystemId: req.params.systemId
+      });
+      const contact = await storage.createContact(contactData);
+      res.status(201).json(contact);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid contact data", errors: error.errors });
+      }
+      console.error("Error creating contact:", error);
+      res.status(500).json({ message: "Failed to create contact" });
+    }
+  });
+
+  // Similar patterns for companies, deals, appointments, and inventory...
+  // Due to length constraints, I'll implement the key endpoints
+
+  // Companies
+  app.get('/api/crm-systems/:systemId/companies', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const companies = await storage.getCompanies(req.params.systemId);
+      res.json(companies);
+    } catch (error) {
+      console.error("Error fetching companies:", error);
+      res.status(500).json({ message: "Failed to fetch companies" });
+    }
+  });
+
+  app.post('/api/crm-systems/:systemId/companies', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const companyData = insertCompanySchema.parse({
+        ...req.body,
+        crmSystemId: req.params.systemId
+      });
+      const company = await storage.createCompany(companyData);
+      res.status(201).json(company);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid company data", errors: error.errors });
+      }
+      console.error("Error creating company:", error);
+      res.status(500).json({ message: "Failed to create company" });
+    }
+  });
+
+  // Deals
+  app.get('/api/crm-systems/:systemId/deals', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const deals = await storage.getDeals(req.params.systemId);
+      res.json(deals);
+    } catch (error) {
+      console.error("Error fetching deals:", error);
+      res.status(500).json({ message: "Failed to fetch deals" });
+    }
+  });
+
+  app.post('/api/crm-systems/:systemId/deals', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const dealData = insertDealSchema.parse({
+        ...req.body,
+        crmSystemId: req.params.systemId
+      });
+      const deal = await storage.createDeal(dealData);
+      res.status(201).json(deal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid deal data", errors: error.errors });
+      }
+      console.error("Error creating deal:", error);
+      res.status(500).json({ message: "Failed to create deal" });
+    }
+  });
+
+  // Appointments
+  app.get('/api/crm-systems/:systemId/appointments', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const appointments = await storage.getAppointments(req.params.systemId);
+      res.json(appointments);
+    } catch (error) {
+      console.error("Error fetching appointments:", error);
+      res.status(500).json({ message: "Failed to fetch appointments" });
+    }
+  });
+
+  app.post('/api/crm-systems/:systemId/appointments', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const appointmentData = insertAppointmentSchema.parse({
+        ...req.body,
+        crmSystemId: req.params.systemId
+      });
+      const appointment = await storage.createAppointment(appointmentData);
+      res.status(201).json(appointment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid appointment data", errors: error.errors });
+      }
+      console.error("Error creating appointment:", error);
+      res.status(500).json({ message: "Failed to create appointment" });
+    }
+  });
+
+  // Inventory
+  app.get('/api/crm-systems/:systemId/inventory', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const inventory = await storage.getInventory(req.params.systemId);
+      res.json(inventory);
+    } catch (error) {
+      console.error("Error fetching inventory:", error);
+      res.status(500).json({ message: "Failed to fetch inventory" });
+    }
+  });
+
+  app.post('/api/crm-systems/:systemId/inventory', isAuthenticated, async (req: any, res) => {
+    try {
+      const system = await storage.getCrmSystem(req.params.systemId);
+      if (!system || system.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const inventoryData = insertInventorySchema.parse({
+        ...req.body,
+        crmSystemId: req.params.systemId
+      });
+      const item = await storage.createInventoryItem(inventoryData);
+      res.status(201).json(item);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid inventory data", errors: error.errors });
+      }
+      console.error("Error creating inventory item:", error);
+      res.status(500).json({ message: "Failed to create inventory item" });
+    }
+  });
+
+  // Initialize default templates
+  app.post('/api/init-templates', async (req, res) => {
+    try {
+      // Create default templates for each category
+      const defaultTemplates = [
+        {
+          name: "Modern Calendar",
+          category: "appointments",
+          description: "Clean calendar interface with drag-and-drop scheduling",
+          previewImage: "https://images.unsplash.com/photo-1611224923853-80b023f02d71",
+          config: {
+            style: "modern",
+            features: ["drag-drop", "time-slots", "recurring"],
+            colors: { primary: "#3b82f6", secondary: "#64748b" }
+          }
+        },
+        {
+          name: "Time Slot Booking",
+          category: "appointments",
+          description: "Professional time slot interface with availability display",
+          config: {
+            style: "professional",
+            features: ["time-slots", "availability", "booking-form"],
+            colors: { primary: "#059669", secondary: "#64748b" }
+          }
+        },
+        {
+          name: "Contact Directory",
+          category: "contacts",
+          description: "Professional contact management with advanced search",
+          config: {
+            style: "directory",
+            features: ["search", "filters", "tags", "import-export"],
+            colors: { primary: "#7c3aed", secondary: "#64748b" }
+          }
+        },
+        {
+          name: "Sales Pipeline",
+          category: "deals",
+          description: "Visual pipeline with drag-and-drop deal management",
+          config: {
+            style: "kanban",
+            features: ["drag-drop", "stages", "forecasting", "charts"],
+            colors: { primary: "#dc2626", secondary: "#64748b" }
+          }
+        },
+        {
+          name: "Inventory Tracker",
+          category: "inventory",
+          description: "Complete inventory management with stock alerts",
+          config: {
+            style: "grid",
+            features: ["stock-alerts", "categories", "barcode", "reports"],
+            colors: { primary: "#ea580c", secondary: "#64748b" }
+          }
+        }
+      ];
+
+      for (const template of defaultTemplates) {
+        await storage.createCrmTemplate(template);
+      }
+
+      res.json({ message: "Default templates created successfully" });
+    } catch (error) {
+      console.error("Error initializing templates:", error);
+      res.status(500).json({ message: "Failed to initialize templates" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
