@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Navbar from "@/components/Navbar";
-import TemplateCard from "@/components/TemplateCard";
+import { EnhancedTemplateCard } from "@/components/templates/EnhancedTemplateCard";
 import TemplatePreviewModal from "@/components/templates/TemplatePreviewModal";
 import AdvancedTemplateCreator from "@/components/templates/AdvancedTemplateCreator";
 import type { CrmTemplate } from "@shared/schema";
@@ -85,10 +85,22 @@ export default function Templates() {
     return matchesCategory && matchesSearch;
   }) || [];
 
+  // Handlers for EnhancedTemplateCard
+  const handleSelectTemplate = (template: CrmTemplate) => {
+    toast({
+      title: "Template Selected",
+      description: `${template.name} will be added to your CRM.`,
+    });
+  };
+
+  const handlePreviewTemplate = (template: CrmTemplate) => {
+    setPreviewTemplate(template);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -205,17 +217,12 @@ export default function Templates() {
 
             <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
               {filteredTemplates.map((template: CrmTemplate) => (
-                <TemplateCard
-                  key={template.id}
-                  template={template}
-                  onPreview={(template) => setPreviewTemplate(template)}
-                  onUse={(template) => {
-                    toast({
-                      title: "Template Selected",
-                      description: `${template.name} will be added to your CRM.`,
-                    });
-                  }}
-                />
+                <EnhancedTemplateCard
+                    key={template.id}
+                    template={template}
+                    onSelect={handleSelectTemplate}
+                    onPreview={handlePreviewTemplate}
+                  />
               ))}
             </div>
           </>

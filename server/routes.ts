@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { seedTemplates } from "./templates/templateSeeder";
 import {
   insertCrmTemplateSchema,
   insertCrmSystemSchema,
@@ -409,69 +410,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Initialize default templates
+  // Initialize comprehensive template collection
   app.post('/api/init-templates', async (req, res) => {
     try {
-      // Create default templates for each category
-      const defaultTemplates = [
-        {
-          name: "Modern Calendar",
-          category: "appointments",
-          description: "Clean calendar interface with drag-and-drop scheduling",
-          previewImage: "https://images.unsplash.com/photo-1611224923853-80b023f02d71",
-          config: {
-            style: "modern",
-            features: ["drag-drop", "time-slots", "recurring"],
-            colors: { primary: "#3b82f6", secondary: "#64748b" }
-          }
-        },
-        {
-          name: "Time Slot Booking",
-          category: "appointments",
-          description: "Professional time slot interface with availability display",
-          config: {
-            style: "professional",
-            features: ["time-slots", "availability", "booking-form"],
-            colors: { primary: "#059669", secondary: "#64748b" }
-          }
-        },
-        {
-          name: "Contact Directory",
-          category: "contacts",
-          description: "Professional contact management with advanced search",
-          config: {
-            style: "directory",
-            features: ["search", "filters", "tags", "import-export"],
-            colors: { primary: "#7c3aed", secondary: "#64748b" }
-          }
-        },
-        {
-          name: "Sales Pipeline",
-          category: "deals",
-          description: "Visual pipeline with drag-and-drop deal management",
-          config: {
-            style: "kanban",
-            features: ["drag-drop", "stages", "forecasting", "charts"],
-            colors: { primary: "#dc2626", secondary: "#64748b" }
-          }
-        },
-        {
-          name: "Inventory Tracker",
-          category: "inventory",
-          description: "Complete inventory management with stock alerts",
-          config: {
-            style: "grid",
-            features: ["stock-alerts", "categories", "barcode", "reports"],
-            colors: { primary: "#ea580c", secondary: "#64748b" }
-          }
-        }
-      ];
-
-      for (const template of defaultTemplates) {
-        await storage.createCrmTemplate(template);
-      }
-
-      res.json({ message: "Default templates created successfully" });
+      await seedTemplates(storage);
+      res.json({ message: "Comprehensive templates seeded successfully" });
     } catch (error) {
       console.error("Error initializing templates:", error);
       res.status(500).json({ message: "Failed to initialize templates" });

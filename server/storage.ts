@@ -132,6 +132,10 @@ export class DatabaseStorage implements IStorage {
     return newTemplate;
   }
 
+  async clearAllTemplates(): Promise<void> {
+    await db.delete(crmTemplates);
+  }
+
   async updateCrmTemplate(id: string, template: Partial<InsertCrmTemplate>): Promise<CrmTemplate> {
     const [updatedTemplate] = await db
       .update(crmTemplates)

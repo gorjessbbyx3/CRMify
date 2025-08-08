@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import Navbar from "@/components/Navbar";
 import EnhancedCRMBuilder from "@/components/builder/EnhancedCRMBuilder";
+import { TemplateStyleApplicator } from "@/components/templates/TemplateStyleApplicator";
 import { useRoute } from "wouter";
 import type { CrmSystem, CrmTemplate, InsertCrmSystem } from "@shared/schema";
 
@@ -158,6 +159,7 @@ export default function Builder() {
           systemName={systemName}
           templates={templates || []}
         />
+        <TemplateStyleApplicator />
       </div>
     );
   }
@@ -165,7 +167,7 @@ export default function Builder() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
-      
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -173,8 +175,8 @@ export default function Builder() {
             {isEditing ? 'Edit CRM System' : 'Create New CRM System'}
           </h1>
           <p className="text-slate-600">
-            {isEditing 
-              ? 'Update your CRM system details and structure.' 
+            {isEditing
+              ? 'Update your CRM system details and structure.'
               : 'Start by giving your CRM system a name and description, then customize it with templates.'
             }
           </p>

@@ -38,6 +38,18 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+  
+  // Auto-seed templates on first startup
+  if (process.env.NODE_ENV === 'development') {
+    try {
+      const { seedTemplates } = await import('./templates/templateSeeder');
+      const { storage } = await import('./storage');
+      console.log('Auto-seeding templates for development...');
+      await seedTemplates(storage);
+    } catch (error) {
+      console.log('Templates already seeded or seeding failed:', error.message);
+    }
+  }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
