@@ -23,8 +23,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+
       const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -74,7 +81,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // CRM System routes
   app.get('/api/crm-systems', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       const systems = await storage.getCrmSystems(userId);
       res.json(systems);
     } catch (error) {
@@ -91,7 +101,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -105,7 +118,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/crm-systems', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       const systemData = insertCrmSystemSchema.parse({ ...req.body, userId });
       const system = await storage.createCrmSystem(systemData);
       res.status(201).json(system);
@@ -126,7 +142,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -151,7 +170,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -173,7 +195,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -194,7 +219,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -223,7 +251,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -244,7 +275,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if user owns this system
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
@@ -271,7 +305,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/crm-systems/:systemId/companies', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const companies = await storage.getCompanies(req.params.systemId);
@@ -285,7 +323,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/crm-systems/:systemId/companies', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const companyData = insertCompanySchema.parse({
@@ -307,7 +349,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/crm-systems/:systemId/deals', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const deals = await storage.getDeals(req.params.systemId);
@@ -321,7 +367,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/crm-systems/:systemId/deals', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const dealData = insertDealSchema.parse({
@@ -343,7 +393,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/crm-systems/:systemId/appointments', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const appointments = await storage.getAppointments(req.params.systemId);
@@ -357,7 +411,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/crm-systems/:systemId/appointments', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const appointmentData = insertAppointmentSchema.parse({
@@ -379,7 +437,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/crm-systems/:systemId/inventory', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const inventory = await storage.getInventory(req.params.systemId);
@@ -393,7 +455,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/crm-systems/:systemId/inventory', isAuthenticated, async (req: any, res) => {
     try {
       const system = await storage.getCrmSystem(req.params.systemId);
-      if (!system || system.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+      if (!system || system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
       const inventoryData = insertInventorySchema.parse({
@@ -427,11 +493,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate single custom template
   app.post("/api/ai/generate-template", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user.claims.sub; // Use userId from authenticated user
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
+
       const user = await storage.getUser(userId); // Fetch user details if needed
 
       if (!user) { // Ensure user exists
-        return res.status(401).json({ message: "Unauthorized" });
+        return res.status(401).json({ message: "User not found" });
       }
 
       const request: TemplateGenerationRequest = req.body;
@@ -482,11 +552,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate multiple template variations
   app.post("/api/ai/generate-templates", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user.claims.sub; // Use userId from authenticated user
+      const userId = req.user?.claims?.sub; // Use userId from authenticated user
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       const user = await storage.getUser(userId); // Fetch user details if needed
 
       if (!user) { // Ensure user exists
-        return res.status(401).json({ message: "Unauthorized" });
+        return res.status(401).json({ message: "User not found" });
       }
 
       const { count = 3, ...request }: TemplateGenerationRequest & { count?: number } = req.body;
@@ -553,11 +626,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Improve existing template with AI
   app.post("/api/ai/improve-template/:templateId", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user.claims.sub; // Use userId from authenticated user
+      const userId = req.user?.claims?.sub; // Use userId from authenticated user
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - no user ID" });
+      }
       const user = await storage.getUser(userId); // Fetch user details if needed
 
       if (!user) { // Ensure user exists
-        return res.status(401).json({ message: "Unauthorized" });
+        return res.status(401).json({ message: "User not found" });
       }
 
       const templateId = req.params.templateId;

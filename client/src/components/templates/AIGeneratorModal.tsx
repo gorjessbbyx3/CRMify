@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +26,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { CrmTemplate } from "@shared/schema";
+import type { TemplateGenerationRequest } from "@shared/schema";
 
 interface AIGeneratorModalProps {
   isOpen: boolean;

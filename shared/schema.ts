@@ -323,7 +323,16 @@ export type Appointment = typeof appointments.$inferSelect;
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 
 export type Inventory = typeof inventory.$inferSelect;
-export type InsertInventory = z.infer<typeof insertInventorySchema>;
+export type InsertInventory = typeof inventory.$inferSelect;
+
+export interface TemplateGenerationRequest {
+  businessType: string;
+  industry: string;
+  moduleType: 'appointments' | 'contacts' | 'deals' | 'inventory';
+  requirements: string;
+  stylePreference: 'minimal' | 'corporate' | 'creative' | 'dark' | 'playful';
+  features?: string[];
+}
 
 // Template Configuration Types
 export interface TemplateConfig {
