@@ -34,7 +34,7 @@ export default function Home() {
     data: crmSystems,
     isLoading: systemsLoading,
     error: systemsError
-  } = useQuery({
+  } = useQuery<CrmSystem[]>({
     queryKey: ["/api/crm-systems"],
     enabled: isAuthenticated,
     retry: false,

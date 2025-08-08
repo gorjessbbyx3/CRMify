@@ -46,7 +46,7 @@ export default function Builder() {
     data: existingSystem,
     isLoading: systemLoading,
     error: systemError
-  } = useQuery({
+  } = useQuery<any>({
     queryKey: ["/api/crm-systems", systemId],
     enabled: isAuthenticated && isEditing,
     retry: false,
@@ -57,7 +57,7 @@ export default function Builder() {
     data: templates,
     isLoading: templatesLoading,
     error: templatesError
-  } = useQuery({
+  } = useQuery<any[]>({
     queryKey: ["/api/templates"],
     enabled: isAuthenticated,
     retry: false,

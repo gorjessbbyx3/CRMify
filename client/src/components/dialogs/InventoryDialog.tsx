@@ -204,7 +204,8 @@ export default function InventoryDialog({ isOpen, onClose, item, systemId }: Inv
                     <Textarea 
                       placeholder="Product description and details..."
                       rows={3}
-                      {...field} 
+                      {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />
@@ -220,7 +221,7 @@ export default function InventoryDialog({ isOpen, onClose, item, systemId }: Inv
                   <FormItem>
                     <FormLabel>SKU</FormLabel>
                     <FormControl>
-                      <Input placeholder="SKU-001" {...field} />
+                      <Input placeholder="SKU-001" {...field} value={field.value || ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -234,7 +235,7 @@ export default function InventoryDialog({ isOpen, onClose, item, systemId }: Inv
                   <FormItem>
                     <FormLabel>Category</FormLabel>
                     <FormControl>
-                      <Input placeholder="Electronics, Clothing, etc." {...field} />
+                      <Input placeholder="Electronics, Clothing, etc." {...field} value={field.value || ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

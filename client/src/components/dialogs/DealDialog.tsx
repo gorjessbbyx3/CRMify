@@ -52,7 +52,7 @@ export default function DealDialog({ isOpen, onClose, deal, systemId }: DealDial
       probability: deal?.probability || 0,
       status: deal?.status || "open",
       contactId: deal?.contactId || undefined,
-      expectedCloseDate: deal?.expectedCloseDate ? new Date(deal.expectedCloseDate).toISOString().split('T')[0] : undefined,
+      expectedCloseDate: deal?.expectedCloseDate ? new Date(deal.expectedCloseDate) : null,
     },
   });
 

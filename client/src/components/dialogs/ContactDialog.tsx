@@ -212,7 +212,7 @@ export default function ContactDialog({ isOpen, onClose, contact, systemId }: Co
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="john.doe@example.com" {...field} />
+                        <Input type="email" placeholder="john.doe@example.com" {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -226,7 +226,7 @@ export default function ContactDialog({ isOpen, onClose, contact, systemId }: Co
                     <FormItem>
                       <FormLabel>Phone</FormLabel>
                       <FormControl>
-                        <Input placeholder="+1 (555) 123-4567" {...field} />
+                        <Input placeholder="+1 (555) 123-4567" {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -252,7 +252,7 @@ export default function ContactDialog({ isOpen, onClose, contact, systemId }: Co
                     <FormItem>
                       <FormLabel>Company</FormLabel>
                       <FormControl>
-                        <Input placeholder="Acme Corp" {...field} />
+                        <Input placeholder="Acme Corp" {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -266,7 +266,7 @@ export default function ContactDialog({ isOpen, onClose, contact, systemId }: Co
                     <FormItem>
                       <FormLabel>Job Title</FormLabel>
                       <FormControl>
-                        <Input placeholder="Sales Manager" {...field} />
+                        <Input placeholder="Sales Manager" {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -294,7 +294,8 @@ export default function ContactDialog({ isOpen, onClose, contact, systemId }: Co
                       <Textarea 
                         placeholder="123 Main St, City, State, ZIP"
                         rows={2}
-                        {...field} 
+                        {...field}
+                        value={field.value || ""}
                       />
                     </FormControl>
                     <FormMessage />
@@ -312,7 +313,8 @@ export default function ContactDialog({ isOpen, onClose, contact, systemId }: Co
                       <Textarea 
                         placeholder="Additional notes about this contact..."
                         rows={3}
-                        {...field} 
+                        {...field}
+                        value={field.value || ""}
                       />
                     </FormControl>
                     <FormMessage />

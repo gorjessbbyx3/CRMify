@@ -40,7 +40,7 @@ export default function Dashboard() {
     data: crmSystem,
     isLoading: systemLoading,
     error: systemError
-  } = useQuery({
+  } = useQuery<CrmSystem>({
     queryKey: ["/api/crm-systems", systemId],
     enabled: isAuthenticated && !!systemId,
     retry: false,
@@ -50,7 +50,7 @@ export default function Dashboard() {
     data: sections,
     isLoading: sectionsLoading,
     error: sectionsError
-  } = useQuery({
+  } = useQuery<CrmSection[]>({
     queryKey: ["/api/crm-systems", systemId, "sections"],
     enabled: isAuthenticated && !!systemId,
     retry: false,
@@ -59,7 +59,7 @@ export default function Dashboard() {
   const {
     data: contacts,
     isLoading: contactsLoading,
-  } = useQuery({
+  } = useQuery<any[]>({
     queryKey: ["/api/crm-systems", systemId, "contacts"],
     enabled: isAuthenticated && !!systemId,
     retry: false,
@@ -68,7 +68,7 @@ export default function Dashboard() {
   const {
     data: deals,
     isLoading: dealsLoading,
-  } = useQuery({
+  } = useQuery<any[]>({
     queryKey: ["/api/crm-systems", systemId, "deals"],
     enabled: isAuthenticated && !!systemId,
     retry: false,
@@ -77,7 +77,7 @@ export default function Dashboard() {
   const {
     data: appointments,
     isLoading: appointmentsLoading,
-  } = useQuery({
+  } = useQuery<any[]>({
     queryKey: ["/api/crm-systems", systemId, "appointments"],
     enabled: isAuthenticated && !!systemId,
     retry: false,
@@ -86,7 +86,7 @@ export default function Dashboard() {
   const {
     data: inventory,
     isLoading: inventoryLoading,
-  } = useQuery({
+  } = useQuery<any[]>({
     queryKey: ["/api/crm-systems", systemId, "inventory"],
     enabled: isAuthenticated && !!systemId,
     retry: false,

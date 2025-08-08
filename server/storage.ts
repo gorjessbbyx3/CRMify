@@ -115,11 +115,11 @@ export class DatabaseStorage implements IStorage {
 
   // Template operations
   async getCrmTemplates(category?: string): Promise<CrmTemplate[]> {
-    const query = db.select().from(crmTemplates).where(eq(crmTemplates.isActive, true));
     if (category) {
-      return await query.where(and(eq(crmTemplates.isActive, true), eq(crmTemplates.category, category)));
+      return await db.select().from(crmTemplates)
+        .where(and(eq(crmTemplates.isActive, true), eq(crmTemplates.category, category)));
     }
-    return await query;
+    return await db.select().from(crmTemplates).where(eq(crmTemplates.isActive, true));
   }
 
   async getCrmTemplate(id: string): Promise<CrmTemplate | undefined> {

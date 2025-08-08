@@ -38,7 +38,7 @@ export default function Templates() {
     data: templates,
     isLoading: templatesLoading,
     error: templatesError
-  } = useQuery({
+  } = useQuery<CrmTemplate[]>({
     queryKey: ["/api/templates"],
     enabled: isAuthenticated,
     retry: false,

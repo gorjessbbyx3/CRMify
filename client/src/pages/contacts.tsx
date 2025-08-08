@@ -34,7 +34,7 @@ export default function Contacts() {
   const {
     data: sections,
     isLoading: sectionsLoading,
-  } = useQuery({
+  } = useQuery<any[]>({
     queryKey: ["/api/crm-systems", systemId, "sections"],
     enabled: isAuthenticated && !!systemId,
     retry: false,
@@ -44,7 +44,7 @@ export default function Contacts() {
     data: contacts,
     isLoading: contactsLoading,
     error: contactsError
-  } = useQuery({
+  } = useQuery<any>({
     queryKey: ["/api/crm-systems", systemId, "contacts"],
     enabled: isAuthenticated && !!systemId,
     retry: false,
