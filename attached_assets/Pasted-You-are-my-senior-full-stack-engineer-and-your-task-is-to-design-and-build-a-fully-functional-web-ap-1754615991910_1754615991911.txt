@@ -1,0 +1,97 @@
+You are my senior full-stack engineer and your task is to design and build a fully functional web application called CustomCRM Builder.
+
+The goal is to let users create a custom CRM system for their business by selecting from pre-built modules, customizing the look and feel, and then instantly generating a fully working CRM tailored to their needs.
+
+I want the code to be production-grade, fully tested, and ready to deploy.
+You must work in small, tested steps internally — but DO NOT stop to ask me for confirmation between steps.
+Do not output “checkpoints” or wait for approval.
+Continue automatically through all steps until the full application is complete.
+
+⸻
+
+Core Features
+	1.	User Authentication & Profiles
+	•	Sign up, login, logout, password reset.
+	•	JWT authentication with refresh tokens.
+	•	Each user gets their own isolated database schema.
+	•	Store branding preferences and module selections in the user profile.
+	2.	Module Library
+	•	Pre-built modules:
+	•	Appointment Booking
+	•	Inventory Management
+	•	Sales Pipeline
+	•	Contact Management
+	•	Task Manager / To-Do List
+	•	Support Ticketing
+	•	Each module has multiple UI styles (table, kanban, calendar, forms, etc.).
+	•	Module definitions stored in JSON for easy extension.
+	3.	Brand Customization
+	•	Upload logo.
+	•	Pick primary/secondary colors.
+	•	Pick fonts.
+	•	Apply theme dynamically to the CRM.
+	4.	CRM Generation
+	•	Once selections are made, the app generates a fully functional CRM dashboard.
+	•	Modules communicate with backend via REST API.
+	•	Data must be scoped to each authenticated user.
+	5.	Backend
+	•	Node.js + Express.
+	•	PostgreSQL (with Knex.js or Prisma ORM).
+	•	Full CRUD endpoints for all modules.
+	•	Separate schema per user for data isolation.
+	6.	Frontend
+	•	React + Tailwind CSS (or Material UI if preferred).
+	•	Responsive and mobile-friendly.
+	•	React Router for navigation.
+	•	State management with Redux Toolkit or Zustand.
+	•	Use Axios for API calls.
+	7.	Extra Features
+	•	Role-based permissions (Admin, Manager, Staff).
+	•	Search & filtering in all module views.
+	•	Activity log to track changes.
+
+⸻
+
+Build Instructions – Execute Sequentially Without Stopping
+
+Step 1 – Plan & Document
+	•	Output a clear architecture diagram in markdown.
+	•	Define database schema for:
+	•	Users
+	•	Modules
+	•	Module data tables
+	•	Create API route list and describe each endpoint’s input/output.
+
+Step 2 – Backend Setup
+	•	Set up Express server.
+	•	Implement JWT-based authentication (register/login/logout/refresh).
+	•	Add database connection + migration scripts.
+	•	Create protected routes middleware.
+	•	Test API with mock data.
+
+Step 3 – Frontend Setup
+	•	Create React app.
+	•	Add Tailwind CSS or Material UI.
+	•	Set up authentication pages (sign up, login).
+	•	Implement protected routes in frontend.
+
+Step 4 – Module Library
+	•	Create JSON definition file with module types & styles.
+	•	API to fetch available modules.
+	•	Build frontend interface to select modules and styles.
+
+Step 5 – Branding
+	•	API for uploading logo.
+	•	API for saving brand colors and fonts.
+	•	Apply branding dynamically in frontend.
+
+Step 6 – CRM Generator
+	•	On final step, store user’s choices in DB.
+	•	Generate CRM dashboard based on modules & styles.
+	•	Load and render modules with data from backend.
+
+Step 7 – Testing & QA
+	•	Unit tests for backend (Jest).
+	•	Component tests for frontend (React Testing Library).
+	•	End-to-end test with Cypress.
+	•	Fix bugs before deployment.
