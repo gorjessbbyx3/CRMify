@@ -12,6 +12,7 @@ import Navbar from "@/components/Navbar";
 import { EnhancedTemplateCard } from "@/components/templates/EnhancedTemplateCard";
 import TemplatePreviewModal from "@/components/templates/TemplatePreviewModal";
 import AdvancedTemplateCreator from "@/components/templates/AdvancedTemplateCreator";
+import AIGeneratorModal from "@/components/templates/AIGeneratorModal"; // Import the new AI generator modal
 import type { CrmTemplate } from "@shared/schema";
 
 export default function Templates() {
@@ -22,6 +23,7 @@ export default function Templates() {
   const [searchQuery, setSearchQuery] = useState("");
   const [previewTemplate, setPreviewTemplate] = useState<CrmTemplate | null>(null);
   const [showTemplateCreator, setShowTemplateCreator] = useState(false);
+  const [showAIGenerator, setShowAIGenerator] = useState(false); // State for AI generator modal
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -145,16 +147,24 @@ export default function Templates() {
                 )}
               </Button>
             ))}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowTemplateCreator(true)}
-              className="whitespace-nowrap"
-              data-testid="button-create-template"
-            >
-              <i className="fas fa-plus mr-2"></i>
-              Create Template
-            </Button>
+            {/* AI Generator Button */}
+            <div className="flex items-center space-x-4">
+              <Button 
+                onClick={() => setShowAIGenerator(true)}
+                className="bg-purple-600 hover:bg-purple-700"
+              >
+                <i className="fas fa-magic mr-2" />
+                AI Generate
+              </Button>
+              {/* Create Template Button */}
+              <Button 
+                onClick={() => setShowTemplateCreator(true)}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                <i className="fas fa-plus mr-2" />
+                Create Template
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -288,6 +298,20 @@ export default function Templates() {
               title: "Success",
               description: "Template created successfully.",
             });
+            // Potentially refetch templates here if needed
+          }}
+        />
+
+        {/* AI Generator Modal */}
+        <AIGeneratorModal
+          isOpen={showAIGenerator}
+          onClose={() => setShowAIGenerator(false)}
+          onSuccess={(newTemplate) => {
+            toast({
+              title: "Success",
+              description: "Template generated successfully.",
+            });
+            // Potentially refetch templates or add newTemplate to the list
           }}
         />
       </div>

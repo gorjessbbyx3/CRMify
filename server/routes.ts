@@ -14,6 +14,7 @@ import {
   insertInventorySchema,
 } from "@shared/schema";
 import { z } from "zod";
+import { GroqTemplateGenerator, type TemplateGenerationRequest } from "./services/groqService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -88,13 +89,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       res.json(system);
     } catch (error) {
       console.error("Error fetching CRM system:", error);
@@ -123,13 +124,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       const systemData = insertCrmSystemSchema.partial().parse(req.body);
       const updatedSystem = await storage.updateCrmSystem(req.params.id, systemData);
       res.json(updatedSystem);
@@ -148,13 +149,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       await storage.deleteCrmSystem(req.params.id);
       res.status(204).send();
     } catch (error) {
@@ -170,13 +171,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       const sections = await storage.getCrmSections(req.params.systemId);
       res.json(sections);
     } catch (error) {
@@ -191,13 +192,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       const sectionData = insertCrmSectionSchema.parse({
         ...req.body,
         crmSystemId: req.params.systemId
@@ -220,13 +221,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       const contacts = await storage.getContacts(req.params.systemId);
       res.json(contacts);
     } catch (error) {
@@ -241,13 +242,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!system) {
         return res.status(404).json({ message: "CRM system not found" });
       }
-      
+
       // Check if user owns this system
       const userId = req.user.claims.sub;
       if (system.userId !== userId) {
         return res.status(403).json({ message: "Access denied" });
       }
-      
+
       const contactData = insertContactSchema.parse({
         ...req.body,
         crmSystemId: req.params.systemId
@@ -420,6 +421,199 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to initialize templates" });
     }
   });
+
+  // AI Template Generation Endpoints
+
+  // Generate single custom template
+  app.post("/api/ai/generate-template", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub; // Use userId from authenticated user
+      const user = await storage.getUser(userId); // Fetch user details if needed
+
+      if (!user) { // Ensure user exists
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const request: TemplateGenerationRequest = req.body;
+
+      // Validate request
+      if (!request.businessType || !request.industry || !request.moduleType) {
+        return res.status(400).json({
+          message: "Missing required fields: businessType, industry, moduleType"
+        });
+      }
+
+      const template = await GroqTemplateGenerator.generateTemplate(request);
+
+      // Optionally save the generated template to database
+      const templateData = {
+        name: template.name,
+        category: template.category,
+        description: template.description,
+        previewImage: `https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop&crop=center&q=60&auto=format`,
+        config: {
+          layout: template.layout,
+          colorTheme: template.colorTheme,
+          uniqueFeatures: template.uniqueFeatures,
+          brandingFlexibility: template.brandingFlexibility,
+          customFields: template.customFields,
+          aiGenerated: true,
+          generatedBy: userId, // Use userId here
+          generatedAt: new Date().toISOString()
+        }
+      };
+
+      const savedTemplate = await storage.createCrmTemplate(templateData);
+
+      res.json({
+        ...template,
+        id: savedTemplate.id,
+        saved: true
+      });
+    } catch (error) {
+      console.error("Error generating template:", error);
+      res.status(500).json({
+        message: "Failed to generate template",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Generate multiple template variations
+  app.post("/api/ai/generate-templates", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub; // Use userId from authenticated user
+      const user = await storage.getUser(userId); // Fetch user details if needed
+
+      if (!user) { // Ensure user exists
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { count = 3, ...request }: TemplateGenerationRequest & { count?: number } = req.body;
+
+      if (!request.businessType || !request.industry || !request.moduleType) {
+        return res.status(400).json({
+          message: "Missing required fields: businessType, industry, moduleType"
+        });
+      }
+
+      const templates = await GroqTemplateGenerator.generateMultipleTemplates(request, Math.min(count, 5));
+
+      // Save all generated templates
+      const savedTemplates = [];
+      for (const template of templates) {
+        try {
+          const templateData = {
+            name: template.name,
+            category: template.category,
+            description: template.description,
+            previewImage: `https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=250&fit=crop&crop=center&q=60&auto=format`,
+            config: {
+              layout: template.layout,
+              colorTheme: template.colorTheme,
+              uniqueFeatures: template.uniqueFeatures,
+              brandingFlexibility: template.brandingFlexibility,
+              customFields: template.customFields,
+              aiGenerated: true,
+              generatedBy: userId, // Use userId here
+              generatedAt: new Date().toISOString()
+            }
+          };
+
+          const savedTemplate = await storage.createCrmTemplate(templateData);
+          savedTemplates.push({
+            ...template,
+            id: savedTemplate.id,
+            saved: true
+          });
+        } catch (error) {
+          console.error("Error saving generated template:", error);
+          savedTemplates.push({
+            ...template,
+            saved: false,
+            error: "Failed to save"
+          });
+        }
+      }
+
+      res.json({
+        templates: savedTemplates,
+        generated: templates.length,
+        saved: savedTemplates.filter(t => t.saved).length
+      });
+    } catch (error) {
+      console.error("Error generating templates:", error);
+      res.status(500).json({
+        message: "Failed to generate templates",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Improve existing template with AI
+  app.post("/api/ai/improve-template/:templateId", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user.claims.sub; // Use userId from authenticated user
+      const user = await storage.getUser(userId); // Fetch user details if needed
+
+      if (!user) { // Ensure user exists
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const templateId = req.params.templateId;
+      const { improvements } = req.body;
+
+      if (!improvements) {
+        return res.status(400).json({ message: "Improvements description required" });
+      }
+
+      // Get existing template
+      const existingTemplate = await storage.getCrmTemplate(templateId);
+      if (!existingTemplate) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+
+      const improvedTemplate = await GroqTemplateGenerator.improveExistingTemplate(
+        existingTemplate.config,
+        improvements
+      );
+
+      // Create new improved template
+      const templateData = {
+        name: `${improvedTemplate.name} (Improved)`,
+        category: improvedTemplate.category,
+        description: improvedTemplate.description,
+        previewImage: existingTemplate.previewImage,
+        config: {
+          layout: improvedTemplate.layout,
+          colorTheme: improvedTemplate.colorTheme,
+          uniqueFeatures: improvedTemplate.uniqueFeatures,
+          brandingFlexibility: improvedTemplate.brandingFlexibility,
+          customFields: improvedTemplate.customFields,
+          aiGenerated: true,
+          improvedFrom: templateId,
+          generatedBy: userId, // Use userId here
+          generatedAt: new Date().toISOString()
+        }
+      };
+
+      const savedTemplate = await storage.createCrmTemplate(templateData);
+
+      res.json({
+        ...improvedTemplate,
+        id: savedTemplate.id,
+        improvedFrom: templateId,
+        saved: true
+      });
+    } catch (error) {
+      console.error("Error improving template:", error);
+      res.status(500).json({
+        message: "Failed to improve template",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;
